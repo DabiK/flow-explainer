@@ -974,7 +974,7 @@ function iee(e, t) {
 	}), g += Ve;
 	for (let e of s) h.push({
 		text: e,
-		x: m,
+		x: p + l / 2,
 		y: g + He * .8,
 		size: He,
 		weight: 600,

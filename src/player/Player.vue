@@ -36,9 +36,31 @@ function rich(text: string): string {
     .trim()
     .split(/\n\s*\n/)
     .map((block) => {
-      const lines = block.split('\n')
-      if (lines.every((l) => /^\s*[-•]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-•]\s+/, ''))}</li>`).join('')}</ul>`
-      return `<p>${lines.map(inline).join('<br>')}</p>`
+      // Suites de lignes « - » → liste ; le reste du bloc → paragraphe (une phrase d'intro peut précéder la liste).
+      const bullet = /^\s*[-•]\s+/
+      const out: string[] = []
+      let para: string[] = []
+      let items: string[] = []
+      const flush = () => {
+        if (para.length) out.push(`<p>${para.map(inline).join('<br>')}</p>`)
+        if (items.length) out.push(`<ul>${items.map((l) => `<li>${inline(l.replace(bullet, ''))}</li>`).join('')}</ul>`)
+        para = []
+        items = []
+      }
+      for (const l of block.split('\n')) {
+        if (bullet.test(l)) {
+          if (para.length) {
+            out.push(`<p>${para.map(inline).join('<br>')}</p>`)
+            para = []
+          }
+          items.push(l)
+        } else {
+          if (items.length) flush()
+          para.push(l)
+        }
+      }
+      flush()
+      return out.join('')
     })
     .join('')
 }
