@@ -52,7 +52,9 @@ export function layoutIssues(spec: FlowSpec, scene: IsoScene): SpecIssue[] {
     out.push({
       level: 'warning',
       where: 'layout',
-      message: `étiquettes de liens masquées faute de place : ${d.hidden.join(', ')} (raccourcissez-les, ou spread: "labels")`,
+      message: `étiquettes de liens masquées faute de place : ${d.hidden.join(', ')} (${
+        spec.spread === 'nodes' ? 'passez spread à "labels", ou raccourcissez-les' : 'raccourcissez-les, retirez-les (le label du paquet suffit souvent), ou écartez les blocs avec at'
+      })`,
     })
   for (const d of detours(scene))
     out.push({

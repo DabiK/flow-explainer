@@ -25,12 +25,14 @@ node <dossier-du-skill>/bin/flow-explainer.mjs explication.json -o explication.h
    qu'il n'aide.
 2. **Écrire la spec JSON.** Le format est plus bas ; tous les détails sont dans [reference.md](reference.md). Pour partir
    d'un modèle, `--example` affiche une spec complète (connexion OAuth en 7 étapes).
-3. **Lancer la CLI avec `--json`** et corriger jusqu'à `"ok": true` sans avertissement de mise en page. Chaque problème
-   nomme l'étape et l'id en cause.
-   - Code de sortie 0 : page écrite.
+3. **Lancer la CLI avec `--json`** et corriger jusqu'au code de sortie 0. Le JSON contient alors `"ok": true` et le
+   chemin de la page dans `written`. Chaque problème dit où il se trouve dans `where` : une étape, un bloc, un lien, ou
+   `layout` pour la mise en page. Le message cite les ids en cause.
+   - Code 0 : tout va bien, la page est écrite (avec `--check`, rien n'est écrit).
    - Code 1 : erreurs, rien n'est écrit.
-   - Code 3 : avertissements de mise en page, rien n'est écrit. Corrige-les ; `--force` est à garder pour un cas que tu
-     as regardé.
+   - Code 3 : avertissements de mise en page (`where: "layout"`), rien n'est écrit. Corrige-les ; `--force` est à
+     garder pour un cas que tu as regardé.
+   - Les autres avertissements ne bloquent pas, mais lis-les : ils signalent souvent un schéma moins lisible.
 4. **Regarder la page si tu peux.** Si un navigateur est disponible, `#step=N&instant=1` à la fin de l'URL affiche
    l'état final de l'étape N sans animation : c'est l'idéal pour une capture. Vérifie que rien ne se chevauche et que
    les paquets partent bien.
@@ -70,10 +72,13 @@ Les essentiels :
   comme un bloc. Un lien n'apparaît que si ses deux blocs sont visibles.
 - **Ce qui est visible s'accumule** d'une étape à l'autre. `hide` retire un élément ; les liens d'un bloc caché
   reviennent avec lui. `"show": "all"` montre tout.
-- **Surlignages et paquets ne valent que pour leur étape.** Ils s'effacent à l'étape suivante. Les paquets tournent en
-  boucle tant que l'étape est affichée.
+- **Surlignages et paquets ne valent que pour leur étape.** Ils s'effacent à l'étape suivante.
 - **Un paquet va d'un bloc à un autre**, dans un sens ou dans l'autre le long d'un lien existant. Ses deux bouts doivent
-  être visibles à cette étape.
+  être visibles à cette étape. Les paquets d'une étape partent tous en même temps et tournent en boucle tant que
+  l'étape est affichée. Pour un aller puis un retour sur le même lien, mets deux paquets en sens inverse : ils se
+  croisent. Si l'ordre compte (une question, puis sa réponse), coupe en deux étapes.
+- **`bidir: true`** met une flèche aux deux bouts d'un même lien, pour un échange qui va vraiment dans les deux sens.
+  C'est toujours un seul lien : il ne crée pas de boucle.
 - **`focus`** : liste d'ids à cadrer. La caméra zoome sur ces blocs et sur les liens entre eux, et le reste sort du
   cadre. Sans `focus`, la caméra montre tout ce qui est visible.
 - **Le `text`** accepte `**gras**`, `` `code` ``, les listes en `- ` et les paragraphes séparés par une ligne vide.
@@ -91,6 +96,9 @@ Les essentiels :
 - **Montrer le mouvement.** Les paquets sont ce qui distingue cette page d'un diagramme statique. À chaque échange
   important, fais circuler un paquet avec une étiquette courte (`code`, `token`, `SELECT…`). Surligne le bloc dont parle
   le texte.
+- **Montrer un échec avec la couleur.** Un délai dépassé, un refus ou un nouvel essai se montrent par un paquet rouge
+  (`"color": "red"`) à l'étiquette explicite (`timeout`, `401`, `2e essai`). Ce qui ne se voit pas, comme une durée ou
+  un délai croissant, va dans le texte.
 - **Écrire les blocs dans l'ordre du flux.** Le premier bloc de `nodes` est le point de départ. Le placement
   automatique (ELK) suit cet ordre : le schéma se lit alors de gauche à droite.
 - **Pas de lien retour.** Pour une réponse qui revient, garde le seul lien aller et fais partir un paquet dans l'autre
@@ -111,7 +119,7 @@ Les essentiels :
 | `lien retour … qui referme une boucle` | Supprime ce lien et remplace-le par un paquet en sens inverse. |
 | `les blocs « x » et « y » se touchent` | Raccourcis les labels, ou place les blocs à la main avec `"at": [colonne, rangée]`. |
 | `le lien … fait un détour` | Rapproche les deux blocs avec `at`, ou retire le lien qui gêne. |
-| `étiquettes de liens masquées faute de place` | Raccourcis-les. `"spread": "labels"` (valeur par défaut) écarte les blocs pour les loger. |
+| `étiquettes de liens masquées faute de place` | Raccourcis-les ou retire-les : l'étiquette du paquet porte souvent la même information. Sinon, écarte les blocs avec `at`. |
 | `aucun lien entre a et b` | Le paquet ira en ligne droite. Ajoute le lien s'il a un sens, sinon c'est sans gravité. |
 
 Le placement à la main est un dernier recours. `at` fixe un bloc sur la grille au sol, en `[colonne, rangée]` entiers.
@@ -123,7 +131,8 @@ davantage si le lien porte une étiquette.
 - `--check` : contrôle seulement, n'écrit rien.
 - `--example` : affiche la spec d'exemple complète.
 - `--schema` : affiche les kinds, colors et icons permis.
-- `-` à la place du fichier : lit la spec sur l'entrée standard (sortie par défaut : `flow.html`).
+- `-` à la place du fichier : lit la spec sur l'entrée standard. Sans `-o`, la page s'appelle `flow.html` et va dans le
+  dossier courant : donne toujours `-o`.
 
 La page expose `window.flowExplainer` (`goTo(n, instant)`, `step`, `busy`, `steps`), pratique pour piloter une capture.
 Le détail de chaque champ et des actions avancées est dans [reference.md](reference.md).

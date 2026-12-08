@@ -58,7 +58,7 @@ lecteur.
 | `from`, `to` | id de bloc, **requis** | Les deux bouts ; ils doivent être différents. |
 | `id` | texte | Par défaut `from->to`. Obligatoire seulement pour deux liens entre les mêmes blocs, ce qui est déconseillé. |
 | `label` | texte | Étiquette posée sur le lien, 24 caractères au plus conseillés. |
-| `bidir` | booléen | Flèche aux deux bouts. |
+| `bidir` | booléen | Flèche aux deux bouts, pour un échange qui va dans les deux sens. Reste un seul lien, donc pas de boucle. |
 
 Les liens sont tracés à angle droit sur la grille, en évitant les blocs.
 
@@ -74,7 +74,7 @@ Les champs sont appliqués dans cet ordre :
 4. La caméra cadre les ids de `focus`, plus les liens visibles entre ces blocs. Elle zoome jusqu'à ×2,4, et le reste
    sort du cadre. Sans `focus`, ou avec `"all"`, elle montre tout ce qui est visible.
 5. `highlight` surligne des blocs ou des liens. Ils doivent être visibles.
-6. `flows` lance les paquets.
+6. `flows` lance les paquets, tous en même temps. Ils ne retardent pas l'étape.
 7. `actions` joue des actions brutes du moteur (voir plus bas).
 
 | Champ | Type | Rôle |
@@ -133,7 +133,19 @@ Elles sont rarement utiles. Chaque action est un objet `{ "type": … }` :
 - élément jamais montré ;
 - étape où rien n'est visible.
 
-Avec `--json`, la sortie est `{ "ok", "written", "errors": [{level, where, message}], "warnings": [...] }`.
+Avec `--json`, la sortie a cette forme :
+
+```json
+{ "ok": true, "written": "/chemin/page.html",
+  "errors":   [{ "level": "error",   "where": "steps[2] « Titre »", "message": "…" }],
+  "warnings": [{ "level": "warning", "where": "layout",             "message": "…" }] }
+```
+
+- `ok` vaut `true` quand il n'y a ni erreur ni avertissement de mise en page bloquant (ou avec `--force`).
+- `written` est `null` quand rien n'est écrit : en cas d'échec, ou avec `--check`.
+- Les avertissements de mise en page sont ceux dont `where` vaut `"layout"`.
+- Les codes de sortie suivent : 0 si `ok`, 1 en cas d'erreur, 3 en cas d'avertissement de mise en page sans
+  `--force`. Il en va de même avec `--check`.
 
 ## Placement
 

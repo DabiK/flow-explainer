@@ -18,7 +18,7 @@ function usage(code: number): never {
   console.log(`flow-explainer — explication animée d'un flux, en une page HTML
 
   flow-explainer <spec.json | -> [-o page.html] [--check] [--json]
-      Contrôle la spec puis écrit la page (défaut : <spec>.html à côté de la spec ; stdin → flow.html).
+      Contrôle la spec puis écrit la page (défaut : <spec>.html à côté de la spec ; stdin → flow.html dans le dossier courant).
       --check   contrôle seulement, n'écrit rien
       --json    rapport des problèmes en JSON (pour un agent)
       --force   écrit la page malgré des avertissements de mise en page (jamais malgré une erreur)
@@ -75,7 +75,10 @@ const errors = all.filter((i) => i.level === 'error')
 const warnings = all.filter((i) => i.level === 'warning')
 
 const target = out ? resolve(out) : input === '-' ? resolve('flow.html') : resolve(dirname(input), `${basename(input).replace(/\.json$/i, '')}.html`)
-const writes = !check && !errors.length && (force || !warnings.some((w) => w.where === 'layout'))
+// Avertissement de mise en page (where = 'layout') : bloquant comme une erreur, sauf --force (code 3, rien d'écrit).
+const blocked = !force && warnings.some((w) => w.where === 'layout')
+const ok = !errors.length && !blocked
+const writes = !check && ok
 
 if (writes && spec) {
   const js = readFileSync(resolve(DIST, 'player.js'), 'utf8')
@@ -104,13 +107,13 @@ if (writes && spec) {
 }
 
 if (asJson) {
-  console.log(JSON.stringify({ ok: !errors.length, written: writes ? target : null, errors, warnings }, null, 2))
+  console.log(JSON.stringify({ ok, written: writes ? target : null, errors, warnings }, null, 2))
 } else {
   for (const i of errors) console.log(`ERREUR  ${i.where} : ${i.message}`)
   for (const i of warnings) console.log(`attention  ${i.where} : ${i.message}`)
   if (errors.length) console.log(`\n${errors.length} erreur(s) : page non écrite.`)
+  else if (blocked) console.log(`\nAvertissements de mise en page${check ? '' : ' : page non écrite'}. Corrigez-les, ou relancez avec --force.`)
   else if (check) console.log(`Spec valide (${spec!.steps.length} étapes, ${spec!.nodes.length} blocs)${warnings.length ? `, ${warnings.length} avertissement(s)` : ''}.`)
-  else if (!writes) console.log('\nAvertissements de mise en page : page non écrite. Corrigez, ou relancez avec --force.')
   else console.log(`Page écrite : ${target}  (${spec!.steps.length} étapes ; ouvrez-la dans un navigateur, ou ajoutez #step=N à l'URL)`)
 }
-process.exit(errors.length ? 1 : writes || check ? 0 : 3)
+process.exit(errors.length ? 1 : blocked ? 3 : 0)
