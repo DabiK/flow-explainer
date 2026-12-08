@@ -44,6 +44,7 @@ const uid = `iso${(useId() ?? '').replace(/[^\w-]/g, '')}-`
 const REVEAL_MS = 450
 const LINK_MS = 400
 const CAMERA_MS = 600
+const FOCUS_MAX_SCALE = 2.4
 
 const rootEl = ref<HTMLDivElement | null>(null)
 const svgEl = ref<SVGSVGElement | null>(null)
@@ -246,7 +247,11 @@ const freeZone = computed(() => {
 
 const targetBox = computed<IsoRect>(() => {
   const g = geom.value
+  // flow-explainer : `focus` cadre ses ids (dans prof-ia, le schéma iso montre toujours tout ce qui est visible).
   return fitCamera(stage.elementBoxes.value, viewport.value, {
+    ids: stage.state.camera.ids,
+    // Plafond de grossissement relevé pour un cadrage partiel : sinon un grand schéma est déjà au plafond.
+    ...(stage.state.camera.ids?.length ? { maxScale: FOCUS_MAX_SCALE } : {}),
     pad: ISO_OVERVIEW_PAD,
     level: stage.state.camera.level,
     fallback: g ? rectPad(g.bounds, ISO_OVERVIEW_PAD) : undefined,

@@ -10,7 +10,7 @@ lecteur.
 | `title` | texte, **requis** | — | Titre de la page et de l'onglet. |
 | `subtitle` | texte | — | Ligne sous le titre. |
 | `lang` | `fr`, `en`, … | `fr` | Langue de la page. Avec `en`, l'interface est en anglais. |
-| `direction` | `LR` ou `TB` | `LR` | Sens général du schéma : de gauche à droite, ou de haut en bas. |
+| `direction` | `LR` ou `TB` | `LR` | Sens du flux. En vue isométrique, `LR` le fait descendre vers la droite et `TB` vers la gauche. `LR` convient presque toujours. |
 | `spread` | `labels` ou `nodes` | `labels` | `labels` écarte les blocs pour loger les étiquettes de liens. `nodes` serre les blocs ; les étiquettes sans place sont alors masquées. |
 | `nodes` | liste, **requise** | — | Les blocs, dans l'ordre du flux. |
 | `edges` | liste | `[]` | Les liens. |
@@ -71,8 +71,8 @@ Les champs sont appliqués dans cet ordre :
    bloc réapparaît.
 3. `show` fait apparaître des blocs et des liens, un par un, dans l'ordre de la liste. `"show": "all"` fait tout
    apparaître.
-4. La caméra cadre les ids de `focus`, plus les liens visibles entre ces blocs. Sans `focus`, ou avec `"all"`, elle
-   montre tout ce qui est visible.
+4. La caméra cadre les ids de `focus`, plus les liens visibles entre ces blocs. Elle zoome jusqu'à ×2,4, et le reste
+   sort du cadre. Sans `focus`, ou avec `"all"`, elle montre tout ce qui est visible.
 5. `highlight` surligne des blocs ou des liens. Ils doivent être visibles.
 6. `flows` lance les paquets.
 7. `actions` joue des actions brutes du moteur (voir plus bas).

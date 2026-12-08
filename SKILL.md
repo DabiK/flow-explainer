@@ -74,7 +74,8 @@ Les essentiels :
   boucle tant que l'étape est affichée.
 - **Un paquet va d'un bloc à un autre**, dans un sens ou dans l'autre le long d'un lien existant. Ses deux bouts doivent
   être visibles à cette étape.
-- **`focus`** : liste d'ids à cadrer. Sans `focus`, la caméra montre tout ce qui est visible.
+- **`focus`** : liste d'ids à cadrer. La caméra zoome sur ces blocs et sur les liens entre eux, et le reste sort du
+  cadre. Sans `focus`, la caméra montre tout ce qui est visible.
 - **Le `text`** accepte `**gras**`, `` `code` ``, les listes en `- ` et les paragraphes séparés par une ligne vide.
 - **`kind`** donne la forme du bloc : `client`, `service`, `block`, `store`, `queue`, `cache`, `agent`, `tool`,
   `person`, `document`, `gate`, `slab`.
