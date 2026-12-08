@@ -1,0 +1,24 @@
+{
+  "name": "flow-explainer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Explication animée d'un flux en une page HTML autonome : schéma isométrique, étapes, paquets animés.",
+  "type": "module",
+  "bin": {
+    "flow-explainer": "bin/flow-explainer.mjs"
+  },
+  "scripts": {
+    "build": "vite build && FX_TARGET=cli vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "example": "node bin/flow-explainer.mjs examples/oauth-login.json -o examples/oauth-login.html"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "6.1.1",
+    "elkjs": "^0.9.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vue": "3.5.47",
+    "vue-tsc": "^3.0.0"
+  }
+}

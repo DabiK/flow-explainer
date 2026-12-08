@@ -1,0 +1,84 @@
+{
+  "title": "Connexion avec OAuth 2.0",
+  "subtitle": "Le flux « code d'autorisation + PKCE », pas à pas",
+  "lang": "fr",
+  "nodes": [
+    { "id": "user", "label": "Utilisateur", "kind": "person", "color": "slate", "icon": "user",
+      "detail": "La personne qui veut se connecter. Elle ne donne jamais son mot de passe à l'application, seulement au serveur d'autorisation." },
+    { "id": "app", "label": "Application web", "kind": "client", "color": "blue", "icon": "globe",
+      "detail": "Le site ou l'appli mobile. Elle reçoit un code, l'échange contre un jeton, puis appelle l'API avec ce jeton." },
+    { "id": "auth", "label": "Serveur d'autorisation", "kind": "service", "color": "violet", "icon": "shield", "sub": "OAuth 2.0",
+      "detail": "Vérifie l'identité, demande le consentement et délivre les jetons. Exemples : Keycloak, Auth0, Google." },
+    { "id": "users", "label": "Comptes", "kind": "store", "color": "teal", "icon": "database",
+      "detail": "Les comptes et les mots de passe (hachés). Seul le serveur d'autorisation y accède." },
+    { "id": "api", "label": "API", "kind": "service", "color": "green", "icon": "lock", "sub": "ressources protégées",
+      "detail": "Ne répond qu'aux requêtes qui portent un jeton d'accès valide." }
+  ],
+  "edges": [
+    { "from": "user", "to": "app", "label": "clic" },
+    { "from": "app", "to": "auth", "label": "redirection", "bidir": true },
+    { "from": "user", "to": "auth", "label": "login" },
+    { "from": "auth", "to": "users" },
+    { "from": "app", "to": "api", "label": "Bearer" }
+  ],
+  "steps": [
+    {
+      "title": "Au départ : un utilisateur et une application",
+      "text": "L'utilisateur veut se connecter à l'**application web**. Le principe d'OAuth : l'application ne verra **jamais** son mot de passe.",
+      "show": ["user", "app", "user->app"],
+      "highlight": ["app"]
+    },
+    {
+      "title": "L'application redirige vers le serveur d'autorisation",
+      "text": "Au clic sur « Se connecter », l'application fabrique un secret aléatoire, le `code_verifier`, et n'en envoie que l'empreinte, le `code_challenge`.\n\nLe navigateur part chez le **serveur d'autorisation**.",
+      "show": ["auth", "app->auth"],
+      "flows": [
+        { "from": "user", "to": "app", "label": "clic" },
+        { "from": "app", "to": "auth", "label": "code_challenge" }
+      ]
+    },
+    {
+      "title": "L'utilisateur s'identifie… chez le serveur d'autorisation",
+      "text": "Le mot de passe est tapé **sur la page du serveur d'autorisation**, qui le vérifie dans la base des comptes. L'utilisateur accepte aussi les droits demandés (le consentement).",
+      "show": ["users", "user->auth", "auth->users"],
+      "focus": ["user", "auth", "users"],
+      "highlight": ["auth"],
+      "flows": [
+        { "from": "user", "to": "auth", "label": "mot de passe" },
+        { "from": "auth", "to": "users", "label": "vérification" }
+      ]
+    },
+    {
+      "title": "Retour vers l'application avec un code",
+      "text": "Le serveur renvoie le navigateur vers l'application avec un **code d'autorisation**.\n\n- valable une seule fois\n- périmé en quelques secondes\n- inutile seul : il faut encore le prouver",
+      "flows": [
+        { "from": "auth", "to": "app", "label": "code", "color": "yellow" }
+      ],
+      "highlight": ["app->auth"]
+    },
+    {
+      "title": "Échange du code contre un jeton",
+      "text": "L'application renvoie le code **avec** le `code_verifier`. Le serveur recalcule l'empreinte : si elle correspond au `code_challenge` du départ, c'est bien la même application. Il délivre alors un **jeton d'accès**.",
+      "focus": ["app", "auth"],
+      "flows": [
+        { "from": "app", "to": "auth", "label": "code + verifier" },
+        { "from": "auth", "to": "app", "label": "access token", "color": "green" }
+      ]
+    },
+    {
+      "title": "Appel de l'API avec le jeton",
+      "text": "Chaque requête porte l'en-tête `Authorization: Bearer <jeton>`. L'API vérifie la signature et la date d'expiration du jeton, puis répond.",
+      "show": ["api", "app->api"],
+      "highlight": ["api"],
+      "flows": [
+        { "from": "app", "to": "api", "label": "Bearer token", "color": "green" },
+        { "from": "api", "to": "app", "label": "données" }
+      ]
+    },
+    {
+      "title": "Vue d'ensemble",
+      "text": "Trois idées à retenir :\n\n- le mot de passe ne quitte jamais le **serveur d'autorisation**\n- le **code** seul ne sert à rien sans le `code_verifier`\n- l'**API** ne fait confiance qu'au jeton\n\nCliquez sur un bloc pour relire son rôle.",
+      "show": "all"
+    }
+  ]
+}
