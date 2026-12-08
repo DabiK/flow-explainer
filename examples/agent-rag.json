@@ -1,0 +1,77 @@
+{
+  "title": "Un agent IA avec outils et recherche documentaire",
+  "subtitle": "Grand schéma : 13 blocs, zoom sur la partie dont on parle",
+  "lang": "fr",
+  "nodes": [
+    { "id": "user", "label": "Utilisateur", "kind": "person", "icon": "user" },
+    { "id": "gw", "label": "Passerelle", "kind": "gate", "color": "red", "icon": "shield",
+      "detail": "Authentifie la demande, applique les quotas et filtre les entrées dangereuses." },
+    { "id": "agent", "label": "Agent", "kind": "agent", "color": "orange", "icon": "brain",
+      "detail": "La boucle qui décide : appeler le modèle, un outil, ou chercher dans les documents." },
+    { "id": "llm", "label": "Modèle", "kind": "service", "color": "violet", "icon": "cpu" },
+    { "id": "tools", "label": "Outils", "kind": "tool", "color": "yellow", "icon": "wrench" },
+    { "id": "db", "label": "Base SQL", "kind": "store", "color": "teal", "icon": "database" },
+    { "id": "web", "label": "Recherche web", "kind": "service", "color": "blue", "icon": "globe" },
+    { "id": "vec", "label": "Index vectoriel", "kind": "store", "color": "green" },
+    { "id": "docs", "label": "Documents", "kind": "document", "color": "slate", "icon": "file" },
+    { "id": "chunk", "label": "Découpage", "kind": "block", "color": "slate" },
+    { "id": "embed", "label": "Embeddings", "kind": "service", "color": "green" },
+    { "id": "queue", "label": "File de tâches", "kind": "queue", "color": "blue" },
+    { "id": "logs", "label": "Journal", "kind": "document", "color": "slate", "icon": "list" }
+  ],
+  "edges": [
+    { "from": "user", "to": "gw", "label": "question" },
+    { "from": "gw", "to": "agent" },
+    { "from": "agent", "to": "llm", "label": "prompt" },
+    { "from": "agent", "to": "tools", "label": "appel" },
+    { "from": "tools", "to": "db" },
+    { "from": "tools", "to": "web" },
+    { "from": "agent", "to": "vec", "label": "recherche" },
+    { "from": "docs", "to": "chunk" },
+    { "from": "chunk", "to": "embed" },
+    { "from": "embed", "to": "vec" },
+    { "from": "agent", "to": "queue" },
+    { "from": "queue", "to": "logs" }
+  ],
+  "steps": [
+    {
+      "title": "Une question arrive",
+      "text": "L'utilisateur pose sa question. Elle passe d'abord par une **passerelle** qui vérifie qui parle et filtre les entrées, avant d'atteindre l'**agent**.",
+      "show": ["user", "gw", "agent", "user->gw", "gw->agent"],
+      "highlight": ["gw"],
+      "flows": [ { "from": "user", "to": "gw", "label": "question" }, { "from": "gw", "to": "agent" } ]
+    },
+    {
+      "title": "L'agent consulte le modèle",
+      "text": "L'agent envoie la question et le contexte au **modèle**. Le modèle ne fait rien lui-même : il répond, ou demande à utiliser un outil.",
+      "show": ["llm", "agent->llm"],
+      "focus": ["agent", "llm"],
+      "flows": [ { "from": "agent", "to": "llm", "label": "prompt" }, { "from": "llm", "to": "agent", "label": "appel d'outil ?" } ]
+    },
+    {
+      "title": "Les outils agissent pour lui",
+      "text": "Quand le modèle le demande, l'agent exécute l'**outil** : une requête SQL, une recherche web… et renvoie le résultat au modèle.",
+      "show": ["tools", "db", "web", "agent->tools", "tools->db", "tools->web"],
+      "highlight": ["tools"],
+      "flows": [ { "from": "agent", "to": "tools", "label": "appel" }, { "from": "tools", "to": "db", "label": "SELECT…" }, { "from": "tools", "to": "web" } ]
+    },
+    {
+      "title": "La recherche dans les documents",
+      "text": "En amont, les documents sont **découpés** en passages, transformés en vecteurs (**embeddings**) et rangés dans un **index**. L'agent y cherche les passages proches de la question.",
+      "show": ["vec", "docs", "chunk", "embed", "agent->vec", "docs->chunk", "chunk->embed", "embed->vec"],
+      "highlight": ["vec"],
+      "flows": [ { "from": "docs", "to": "chunk" }, { "from": "embed", "to": "vec" }, { "from": "agent", "to": "vec", "label": "recherche" } ]
+    },
+    {
+      "title": "Tout est journalisé",
+      "text": "Chaque appel part dans une **file** puis dans un **journal** : on peut rejouer une conversation, mesurer les coûts, comprendre une erreur.",
+      "show": ["queue", "logs", "agent->queue", "queue->logs"],
+      "flows": [ { "from": "agent", "to": "queue" }, { "from": "queue", "to": "logs" } ]
+    },
+    {
+      "title": "Vue d'ensemble",
+      "text": "À retenir :\n- le **modèle** décide, l'**agent** exécute\n- les **outils** et l'**index** apportent ce que le modèle ne sait pas\n- la **passerelle** et le **journal** encadrent le tout",
+      "show": "all"
+    }
+  ]
+}

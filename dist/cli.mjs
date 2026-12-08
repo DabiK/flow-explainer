@@ -972,15 +972,16 @@ function iee(e, t) {
 		weight: 800,
 		role: "label"
 	}), g += Ve;
+	let _ = s.every((e) => Fe(e, He, 600) <= c) ? m : p + l / 2;
 	for (let e of s) h.push({
 		text: e,
-		x: p + l / 2,
+		x: _,
 		y: g + He * .8,
 		size: He,
 		weight: 600,
 		role: "sub"
 	}), g += Ue;
-	let _ = {
+	let v = {
 		x: p,
 		y: f,
 		w: l,
@@ -990,10 +991,10 @@ function iee(e, t) {
 		style: "pill",
 		lines: h,
 		box: {
-			..._,
+			...v,
 			h: u + 6
 		},
-		pill: _,
+		pill: v,
 		tail: [
 			{
 				x: n - 5,

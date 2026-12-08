@@ -10,7 +10,7 @@
   "scripts": {
     "build": "vite build && FX_TARGET=cli vite build",
     "typecheck": "vue-tsc --noEmit",
-    "example": "node bin/flow-explainer.mjs examples/oauth-login.json -o examples/oauth-login.html"
+    "examples": "node bin/flow-explainer.mjs examples/oauth-login.json -o examples/oauth-login.html && node bin/flow-explainer.mjs examples/url-navigateur.json -o examples/url-navigateur.html && node bin/flow-explainer.mjs examples/agent-rag.json -o examples/agent-rag.html"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

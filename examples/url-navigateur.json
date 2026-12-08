@@ -1,0 +1,106 @@
+{
+  "title": "Ce qui se passe quand on tape une adresse de site",
+  "subtitle": "De la touche Entrée à la page affichée, en 6 temps",
+  "lang": "fr",
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Vous",
+      "kind": "person",
+      "icon": "user",
+      "detail": "La personne devant l'écran. Vous tapez le nom du site, par exemple exemple.fr, puis vous appuyez sur Entrée."
+    },
+    {
+      "id": "browser",
+      "label": "Navigateur",
+      "kind": "client",
+      "color": "blue",
+      "icon": "globe",
+      "sub": "Chrome, Firefox, Safari…",
+      "detail": "Le logiciel qui va chercher les pages et les dessine à l'écran. C'est lui qui fait tout le travail de cette explication à votre place."
+    },
+    {
+      "id": "dns",
+      "label": "DNS",
+      "kind": "service",
+      "color": "violet",
+      "icon": "list",
+      "sub": "l'annuaire d'Internet",
+      "detail": "Le DNS fait le lien entre un nom facile à retenir (exemple.fr) et le numéro de l'ordinateur qui héberge le site (son adresse IP). Il est souvent fourni par votre box ou votre opérateur."
+    },
+    {
+      "id": "web",
+      "label": "Serveur web",
+      "kind": "service",
+      "color": "orange",
+      "icon": "cpu",
+      "sub": "l'ordinateur du site",
+      "detail": "Un ordinateur allumé en permanence, quelque part dans un centre de données. Il reçoit les demandes des navigateurs et leur renvoie les pages du site."
+    },
+    {
+      "id": "db",
+      "label": "Base de données",
+      "kind": "store",
+      "color": "green",
+      "icon": "database",
+      "sub": "les contenus du site",
+      "detail": "L'endroit où le site range ses informations : articles, produits, prix, comptes des utilisateurs… Le serveur web vient y lire ce dont il a besoin pour fabriquer la page."
+    }
+  ],
+  "edges": [
+    { "from": "user", "to": "browser", "label": "adresse" },
+    { "from": "browser", "to": "dns", "label": "nom → IP" },
+    { "from": "browser", "to": "web", "label": "HTTPS" },
+    { "from": "web", "to": "db", "label": "lecture" }
+  ],
+  "steps": [
+    {
+      "title": "Vous tapez l'adresse et appuyez sur Entrée",
+      "text": "Vous tapez **exemple.fr** dans la barre d'adresse, puis Entrée.\n\nPour vous, c'est un nom. Mais sur Internet, les ordinateurs se trouvent grâce à un numéro : l'**adresse IP**. Avant toute chose, le navigateur doit donc trouver ce numéro.",
+      "show": ["user", "browser", "user->browser"],
+      "highlight": ["browser"],
+      "flows": [{ "from": "user", "to": "browser", "label": "exemple.fr" }]
+    },
+    {
+      "title": "Le navigateur demande l'adresse IP au DNS",
+      "text": "Le navigateur interroge le **DNS**, l'annuaire d'Internet : « Quel est le numéro de exemple.fr ? »\n\nC'est comme chercher un nom dans un annuaire pour obtenir un numéro de téléphone.",
+      "show": ["dns", "browser->dns"],
+      "highlight": ["dns"],
+      "flows": [{ "from": "browser", "to": "dns", "label": "exemple.fr ?" }]
+    },
+    {
+      "title": "Le DNS répond avec l'adresse IP",
+      "text": "Le DNS renvoie le numéro, par exemple **203.0.113.42**.\n\nLe navigateur le garde en mémoire un moment : la prochaine fois, il n'aura pas besoin de redemander.",
+      "highlight": ["browser"],
+      "flows": [{ "from": "dns", "to": "browser", "label": "203.0.113.42" }]
+    },
+    {
+      "title": "Le navigateur envoie la requête HTTPS au serveur web",
+      "text": "Avec ce numéro, le navigateur contacte le **serveur web** du site et lui demande la page.\n\nIl le fait en **HTTPS** : la conversation est chiffrée, donc personne sur le trajet ne peut la lire ni la modifier. C'est le petit cadenas dans la barre d'adresse.",
+      "show": ["web", "browser->web"],
+      "highlight": ["web"],
+      "flows": [{ "from": "browser", "to": "web", "label": "la page, svp" }]
+    },
+    {
+      "title": "Le serveur va chercher les données en base",
+      "text": "Souvent, la page n'existe pas toute prête. Le serveur demande à la **base de données** ce qu'il faut mettre dedans : articles, prix, nom de votre compte…\n\nLa base lui renvoie ces informations.",
+      "show": ["db", "web->db"],
+      "highlight": ["db"],
+      "flows": [
+        { "from": "web", "to": "db", "label": "quels contenus ?" },
+        { "from": "db", "to": "web", "label": "données" }
+      ]
+    },
+    {
+      "title": "Le serveur renvoie la page, le navigateur l'affiche",
+      "text": "Le serveur range les données dans une page (écrite en **HTML**) et la renvoie au navigateur.\n\nLe navigateur la lit, récupère au besoin les images, puis **dessine la page à l'écran**. Le tout prend en général moins d'une seconde.",
+      "highlight": ["browser"],
+      "flows": [{ "from": "web", "to": "browser", "label": "page HTML" }]
+    },
+    {
+      "title": "Vue d'ensemble",
+      "text": "À retenir :\n- Le **DNS** traduit le nom du site en adresse IP, comme un annuaire.\n- Le navigateur parle au **serveur web** en **HTTPS** : l'échange est chiffré.\n- Le serveur fabrique la page avec les données de la **base**, puis le navigateur l'affiche.",
+      "show": "all"
+    }
+  ]
+}

@@ -134,10 +134,11 @@ export function isoNodeLabel(n: LabelNode, drawing: IsoDrawing): IsoLabelLayout 
     out.push({ text: t, x: tx, y: y + ISO_PILL_FONT * 0.8, size: ISO_PILL_FONT, weight: 800, role: 'label' })
     y += PILL_LH
   }
-  // Sous-titre centré sur toute la pastille (sa largeur est comptée icône comprise, cf. textW) : centré à côté de
-  // l'icône, un sous-titre plus long que le label débordait à droite (flow-explainer).
+  // Sous-titre sous le label s'il tient dans la colonne de texte ; plus long, centré sur toute la pastille (sa largeur
+  // y est comptée icône comprise, cf. textW) : centré à côté de l'icône, il débordait à droite (flow-explainer).
+  const sx = subs.every((t) => isoTextWidth(t, PILL_SUB_FONT, 600) <= textW) ? tx : px + pw / 2
   for (const t of subs) {
-    out.push({ text: t, x: px + pw / 2, y: y + PILL_SUB_FONT * 0.8, size: PILL_SUB_FONT, weight: 600, role: 'sub' })
+    out.push({ text: t, x: sx, y: y + PILL_SUB_FONT * 0.8, size: PILL_SUB_FONT, weight: 600, role: 'sub' })
     y += PILL_SUB_LH
   }
   const pill = { x: px, y: py, w: pw, h: ph }
