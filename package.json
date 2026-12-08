@@ -2,6 +2,7 @@
   "name": "flow-explainer",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Explication animée d'un flux en une page HTML autonome : schéma isométrique, étapes, paquets animés.",
   "type": "module",
   "bin": {

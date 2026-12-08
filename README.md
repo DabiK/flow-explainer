@@ -122,8 +122,14 @@ Changements faits lors de l'extraction :
 
 Le reste est propre à ce projet : format de spec, contrôles, lecteur, CLI, placement ELK.
 
-## Licences tierces
+## Licence
+
+MIT, voir [LICENSE](LICENSE).
+
+Les fichiers compilés contiennent aussi du code d'autres projets, sous leur propre licence :
 
 - [Vue](https://vuejs.org) (MIT) est inclus dans `dist/player.js`.
 - [elkjs](https://github.com/kieler/elkjs) 0.9.3 (Eclipse Public License 2.0) est inclus dans `dist/cli.mjs`. Il sert
   au placement des blocs.
+
+Les textes de ces licences et l'adresse de leur code source sont dans [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
